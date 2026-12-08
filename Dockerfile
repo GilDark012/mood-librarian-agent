@@ -8,8 +8,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy source code and the web UI.
-COPY config.py tools.py agent.py main.py ./
+# Copy source code and the web UI. Copy all app modules (config, tools, agent,
+# main, stats) so a newly added module can't be left out of the image.
+COPY *.py ./
 COPY static ./static
 
 # Run as a non-root user.
