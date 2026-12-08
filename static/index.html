@@ -248,15 +248,33 @@
         const j = Math.floor(Math.random() * (i + 1));
         [bag[i], bag[j]] = [bag[j], bag[i]];
       }
-      const frag = document.createDocumentFragment();
-      for (let i = 0; i < 60; i++) {
-        const img = document.createElement("img");
-        img.src = "/static/covers/" + bag[i % bag.length];
-        img.alt = "";
-        img.loading = i < 24 ? "eager" : "lazy";
-        frag.appendChild(img);
-      }
-      wall.appendChild(frag);
+      // Tile enough covers to cover the whole viewport — wide and tall screens
+      // included — and top up on resize so the wall never leaves an empty gap.
+      // Cell ≈ 116px min width + 7px gap; rows are 174px (the 2:3 cover ratio).
+      let placed = 0;
+      const needed = () => {
+        const cols = Math.ceil((window.innerWidth + 60) / 123) + 1;
+        const rows = Math.ceil((window.innerHeight + 60) / 174) + 1;
+        return cols * rows;
+      };
+      const fill = () => {
+        const want = needed();
+        const frag = document.createDocumentFragment();
+        for (; placed < want; placed++) {
+          const img = document.createElement("img");
+          img.src = "/static/covers/" + bag[placed % bag.length];
+          img.alt = "";
+          img.loading = placed < 30 ? "eager" : "lazy";
+          frag.appendChild(img);
+        }
+        if (frag.childNodes.length) wall.appendChild(frag);
+      };
+      fill();
+      let resizeTimer;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(fill, 200);
+      });
     })();
 
     const form = document.getElementById("form");
